@@ -1,0 +1,7 @@
+pandas
+openpyxl
+requests
+playwright
+python-whois
+dnspython
+streamlit

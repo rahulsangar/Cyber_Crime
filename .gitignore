@@ -1,0 +1,7 @@
+venv/
+evidence/
+demo_pages/
+__pycache__/
+*.csv
+*.png
+.env
