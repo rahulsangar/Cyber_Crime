@@ -1,0 +1,36 @@
+{
+  "_note": "Officers can edit these weights and word lists without touching code. Score is capped at 100.",
+  "weights": {
+    "payment_words": 20,
+    "many_payment_words": 10,
+    "login_form": 20,
+    "domain_age_lt_30_days": 30,
+    "domain_age_lt_180_days": 20,
+    "domain_age_lt_365_days": 10,
+    "domain_age_unknown": 10,
+    "no_https": 10,
+    "suspicious_text": 15,
+    "brand_lookalike": 15,
+    "two_complaints": 15,
+    "three_plus_complaints": 25,
+    "shared_identifier": 15,
+    "high_risk_fraud_type": 10
+  },
+  "levels": {"high": 60, "medium": 35},
+  "many_payment_words_min": 3,
+  "suspicious_text_min_matches": 2,
+  "suspicious_keywords": [
+    "guaranteed", "100% safe", "double your", "limited slots", "flash sale", "90% off",
+    "urgent", "account will be blocked", "verify now", "kyc", "no refund", "act now",
+    "registration fee", "security deposit", "high returns", "risk free", "pay now"
+  ],
+  "brand_words": [
+    "sbi", "hdfc", "icici", "axis", "bank", "netbanking", "kyc", "amazon", "amaz0n",
+    "paytm", "phonepe", "upi", "parivahan", "sarathi", "gov", "refund", "courier"
+  ],
+  "high_risk_fraud_types": [
+    "investment_trading_fraud", "fake_job_task_scam", "phishing", "loan_app_fraud",
+    "fake_government_site", "customer_care_impersonation", "fake_ecommerce"
+  ],
+  "shared_identifier_types": ["upi_id", "bank_account", "phone", "crypto_wallet", "social_handle"]
+}
