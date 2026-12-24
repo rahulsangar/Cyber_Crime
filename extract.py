@@ -27,6 +27,16 @@ BARE_DOMAIN = re.compile(
     r"\b(?:[a-z0-9-]+\.)+(?:example|xyz|top|shop|online|cc|site|club|live|vip|in\.net|com|in|net|org)\b",
     re.I,
 )
+# social links, with or without http://
+SOCIAL_LINK = re.compile(
+    r"(?<![\w.@-])(?:https?://)?(?:www\.)?"
+    r"(t\.me|telegram\.me|instagram\.com|facebook\.com|fb\.com|wa\.me)/"
+    r"(profile\.php\?id=\d+|[\w.+-]+)"
+    r"[^\s,;<>\"')|]*",   # rest of the link, kept as evidence
+    re.I,
+)
+PLATFORMS = {"t.me", "telegram.me", "instagram.com", "facebook.com", "fb.com", "wa.me"}
+NOT_PROFILES = {"p", "reel", "reels", "stories", "explore", "share", "watch", "groups", "pages", "joinchat"}
 
 
 def clean(s):
@@ -46,12 +56,31 @@ def extract(text):
         work = pattern.sub(" ", work)  # remove so later patterns don't re-match
 
     take(EMAIL, "email", str.lower)
+
+    # social links first, so the channel / profile name is not lost
+    def social(m):
+        site, name = m.group(1).lower(), clean(m.group(2))
+        link = clean(m.group(0))
+        found.append(("url", link))
+        if site == "wa.me":
+            if re.fullmatch(r"\+?\d{10,13}", name):
+                found.append(("phone", re.sub(r"\D", "", name)[-10:]))
+        elif name.lower() not in NOT_PROFILES and not name.startswith("+"):
+            if site in ("t.me", "telegram.me"):
+                found.append(("social_handle", "@" + name.lower()))
+            elif site == "instagram.com":
+                found.append(("social_handle", "instagram:" + name.lower()))
+            else:
+                found.append(("social_handle", "facebook:" + name.lower().removeprefix("profile.php?id=")))
+        return " "
+
+    work = SOCIAL_LINK.sub(social, work)
     take(URL, "url")
     # derive domains from URLs
     for label, v in list(found):
         if label == "url":
             host = urlparse(v if v.lower().startswith("http") else "http://" + v).hostname
-            if host:
+            if host and host.lower().removeprefix("www.") not in PLATFORMS:
                 found.append(("domain", host.lower().removeprefix("www.")))
     take(UPI, "upi_id", str.lower)
     take(TOLLFREE, "phone", None)
@@ -59,7 +88,7 @@ def extract(text):
     take(IFSC, "ifsc")
     take(TRON_WALLET, "crypto_wallet")
     take(BANK_ACC, "bank_account")
-    take(TELEGRAM_HANDLE, "social_handle")
+    take(TELEGRAM_HANDLE, "social_handle", str.lower)
     # bare domains mentioned without http:// (e.g. "abc-invest.xyz")
     for m in BARE_DOMAIN.finditer(work):
         found.append(("domain", clean(m.group(0)).lower().removeprefix("www.")))
@@ -82,7 +111,9 @@ def main(path):
     df = pd.read_excel(path) if path.endswith(("xlsx", "xls")) else pd.read_csv(path)
     rows = []
     for _, r in df.iterrows():
-        text = str(r[TEXT_COL])
+        # main text plus any "suspect ..." columns
+        cols = [TEXT_COL] + [c for c in df.columns if "suspect" in str(c).lower()]
+        text = " | ".join(str(r[c]) for c in cols if pd.notna(r[c]))
         for label, value in extract(text):
             rows.append(
                 {
