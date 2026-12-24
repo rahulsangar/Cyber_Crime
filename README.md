@@ -1,15 +1,18 @@
 # ScamWatch
 
 Agentic AI for Cyber Patrolling and Digital Intelligence (TN Police Hackathon 2026, PS2).
-Runs fully on a local computer with a local LLM (Ollama + Qwen2.5). All test data is fictional.
+Runs on a local computer with a local LLM (Ollama + Qwen2.5). All test data is fictional.
 
 ## Pipeline
 
-1. `extract.py`: reads complaints (XLSX/CSV) and extracts URLs, domains, UPI IDs, phones, emails, handles, bank and wallet details with regex. Writes `indicators.csv` and shows indicators repeated across complaints.
-2. `llm_extract.py`: local Qwen classifies the fraud type with a short reason (`llm_results.csv`).
-3. `web_check.py`: passively opens each site in a headless browser. Records final URL, status, title, DNS, WHOIS, certificate, login-form and payment-word detection, plus a screenshot with SHA-256 hash. Failures are recorded. It never submits forms, pays, or bypasses CAPTCHA.
-4. `demo_server.py`: serves 3 fictional training pages on localhost for safe testing.
-5. `make_complaints.py`: generates 20 fictional complaints (`.example` domains never resolve).
+1. `extract.py`: reads complaints (XLSX/CSV), including any "suspect" columns, and extracts URLs, domains, UPI IDs, phones, emails, social handles, bank and wallet details. Shows indicators repeated across complaints.
+2. `llm_extract.py`: local Qwen classifies the fraud type with a short reason.
+3. `web_check.py`: passively opens each site and records final URL, status, DNS, WHOIS, certificate, and a screenshot with SHA-256 hash. It never submits forms or pays.
+4. `risk_score.py`: gives each site a risk score with a reason for every point. Weights are in `risk_config.json`.
+5. `app.py`: officer review screen to confirm or reject sites and red flags, with saved history.
+6. `notice.py`: drafts Section 79(3)(b) notices (DOCX and PDF) for officer-confirmed sites only.
+
+Test tools: `make_complaints.py` creates 20 fictional complaints; `demo_server.py` serves 3 fictional pages on localhost.
 
 ## Setup
 
@@ -27,10 +30,22 @@ ollama pull qwen2.5:7b
 python make_complaints.py
 python extract.py complaints.xlsx
 python llm_extract.py complaints.xlsx 3
-python demo_server.py                      # terminal 1
-python web_check.py --url http://localhost:8000/invest.html   # terminal 2
+python demo_server.py        # terminal 1, leave running
+```
+
+In terminal 2:
+
+```
+python web_check.py --url http://localhost:8000/invest.html http://localhost:8000/bank.html http://localhost:8000/shop.html
+python risk_score.py
+streamlit run app.py         # review and confirm a site
+python notice.py             # terminal 3, or after closing the app
 ```
 
 ## Safety
 
-Human verification is required before any classification or takedown. Only analyse real suspicious links inside a virtual machine or on a spare device.
+Human verification is required before any classification or takedown. Notices are drafts and are not valid until signed by an authorised officer (DIG rank or above for police). Only analyse real suspicious links inside a virtual machine or on a spare device.
+
+## Planned
+
+Blacklist and lookalike domain checks, scam network view, payment risk score, and periodic monitoring.

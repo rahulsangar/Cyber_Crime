@@ -1,0 +1,23 @@
+{
+  "_note": "Draft wording only. A legal officer must check the provisions before use. Edit freely; no code change needed.",
+  "default": {
+    "provision": "[OFFICER TO SPECIFY THE LAW AND SECTION CONTRAVENED]",
+    "act": "The resource appears to be used to commit an unlawful act: [OFFICER TO DESCRIBE]."
+  },
+  "Phishing website": {
+    "provision": "Sections 66C and 66D, Information Technology Act, 2000; Section 318(4), Bharatiya Nyaya Sanhita, 2023",
+    "act": "The resource appears to collect credentials or personal information by deception in order to cheat users."
+  },
+  "Fake investment/trading website": {
+    "provision": "Section 66D, Information Technology Act, 2000; Section 318(4), Bharatiya Nyaya Sanhita, 2023",
+    "act": "The resource appears to induce users to pay money by promising investment returns, in order to cheat them."
+  },
+  "Fake e-commerce/shopping website": {
+    "provision": "Section 66D, Information Technology Act, 2000; Section 318(4), Bharatiya Nyaya Sanhita, 2023",
+    "act": "The resource appears to take payment for goods in order to cheat buyers."
+  },
+  "Fake job/recruitment website": {
+    "provision": "Section 66D, Information Technology Act, 2000; Section 318(4), Bharatiya Nyaya Sanhita, 2023",
+    "act": "The resource appears to demand payments for jobs or tasks in order to cheat applicants."
+  }
+}
