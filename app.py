@@ -70,7 +70,7 @@ def status(row):
 
 
 report["Review"] = report.apply(status, axis=1)
-st.dataframe(report[["URL", "Risk Score", "Risk Level", "Site Status", "Review"]],
+st.dataframe(report[["URL", "Domain Status", "Risk Score", "Risk Level", "Site Status", "Review"]],
              hide_index=True)
 
 url = st.selectbox("Website to review", report["URL"].tolist())

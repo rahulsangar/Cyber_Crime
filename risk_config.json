@@ -1,6 +1,13 @@
 {
   "_note": "Officers can edit these weights and word lists without touching code. Score is capped at 100.",
+  "blacklist": ["quick-profit-invest.example"],
+  "whitelist": ["onlinesbi.sbi", "amazon.in"],
+  "previously_reported": ["crypto-doubler.example"],
+  "protected_brands": ["amazon", "flipkart", "paytm", "phonepe", "parivahan", "netbanking"],
   "weights": {
+    "blacklisted": 40,
+    "previously_reported": 20,
+    "typo_lookalike": 20,
     "payment_words": 20,
     "many_payment_words": 10,
     "login_form": 20,

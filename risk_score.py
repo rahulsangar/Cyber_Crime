@@ -12,6 +12,7 @@ import json
 import re
 import sys
 import time
+from difflib import SequenceMatcher
 
 import pandas as pd
 
@@ -42,6 +43,31 @@ def build_context(cfg):
         if counts[r["Value"]] >= 2:
             shared.setdefault(r["Complaint ID"], set()).add(r["Value"])
     return fraud, shared
+
+
+def domain_status(domain, cfg):
+    """Compare a domain with the local lists in risk_config.json."""
+    def listed(name):
+        return any(domain == d or domain.endswith("." + d) for d in cfg.get(name, []))
+    if listed("blacklist"):
+        return "Blacklisted"
+    if listed("whitelist"):
+        return "Whitelisted"
+    if listed("previously_reported"):
+        return "Previously Reported"
+    return "New"
+
+
+def lookalike(domain, cfg):
+    """Find typo copies (amaz0n) of brand names. Returns a reason or ''."""
+    for part in re.split(r"[.-]", domain):
+        fixed = part.translate(str.maketrans("0135", "oles"))
+        for brand in cfg.get("protected_brands", []):
+            if part == brand:
+                continue
+            if fixed == brand or (len(brand) >= 5 and SequenceMatcher(None, part, brand).ratio() >= 0.8):
+                return f"'{part}' looks like '{brand}'"
+    return ""
 
 
 def score_row(row, cfg, fraud, shared):
@@ -84,6 +110,16 @@ def score_row(row, cfg, fraud, shared):
         if len(hits) >= cfg["suspicious_text_min_matches"]:
             add("suspicious_text", f"scam-style wording ({', '.join(hits[:4])})")
 
+    # ----- local intelligence lists -----
+    known = domain_status(domain, cfg)
+    if known == "Blacklisted":
+        add("blacklisted", "domain is in the local blacklist")
+    elif known == "Previously Reported":
+        add("previously_reported", "domain was reported earlier")
+    copy = lookalike(domain, cfg)
+    if copy and known != "Whitelisted":
+        add("typo_lookalike", f"possible typo copy: {copy}")
+
     # ----- evidence from the complaints (works even if the site is down) -----
     brand = [b for b in cfg["brand_words"] if b in domain]
     if brand:
@@ -113,7 +149,7 @@ def score_row(row, cfg, fraud, shared):
         status = f"HTTP {row.get('http_status', '').split('.')[0]}"
 
     return {
-        "Domain": row["Domain"], "URL": row["URL"], "Risk Score": score, "Risk Level": level,
+        "Domain": row["Domain"], "Domain Status": known, "URL": row["URL"], "Risk Score": score, "Risk Level": level,
         "Reasons": " | ".join(reasons) if reasons else "no risk indicators found",
         "Complaint IDs": row["Complaint IDs"], "Fraud Types": ", ".join(types),
         "Site Status": status, "Screenshot": row.get("screenshot", ""),

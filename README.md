@@ -8,9 +8,11 @@ Runs on a local computer with a local LLM (Ollama + Qwen2.5). All test data is f
 1. `extract.py`: reads complaints (XLSX/CSV), including any "suspect" columns, and extracts URLs, domains, UPI IDs, phones, emails, social handles, bank and wallet details. Shows indicators repeated across complaints.
 2. `llm_extract.py`: local Qwen classifies the fraud type with a short reason.
 3. `web_check.py`: passively opens each site and records final URL, status, DNS, WHOIS, certificate, and a screenshot with SHA-256 hash. It never submits forms or pays.
-4. `risk_score.py`: gives each site a risk score with a reason for every point. Weights are in `risk_config.json`.
+4. `risk_score.py`: gives each site a risk score with a reason for every point. It also checks local blacklist/whitelist entries and lookalike domains. Weights and lists are in `risk_config.json`.
 5. `app.py`: officer review screen to confirm or reject sites and red flags, with saved history.
 6. `notice.py`: drafts Section 79(3)(b) notices (DOCX and PDF) for officer-confirmed sites only.
+
+7. `network.py`: links complaints that share a UPI ID, phone, handle, domain or account into networks.
 
 Test tools: `make_complaints.py` creates 20 fictional complaints; `demo_server.py` serves 3 fictional pages on localhost.
 
@@ -30,6 +32,7 @@ ollama pull qwen2.5:7b
 python make_complaints.py
 python extract.py complaints.xlsx
 python llm_extract.py complaints.xlsx 3
+python network.py
 python demo_server.py        # terminal 1, leave running
 ```
 
@@ -48,4 +51,4 @@ Human verification is required before any classification or takedown. Notices ar
 
 ## Planned
 
-Blacklist and lookalike domain checks, scam network view, payment risk score, and periodic monitoring.
+Payment risk score, and periodic monitoring.
