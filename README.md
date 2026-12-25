@@ -14,6 +14,8 @@ Runs on a local computer with a local LLM (Ollama + Qwen2.5). All test data is f
 
 7. `network.py`: links complaints that share a UPI ID, phone, handle, domain or account into networks.
 
+8. `run_all.py`: runs extraction, LLM classification, network linking, website checks and scoring with one command, retrying failed steps.
+
 Test tools: `make_complaints.py` creates 20 fictional complaints; `demo_server.py` serves 3 fictional pages on localhost.
 
 ## Setup
@@ -43,6 +45,13 @@ python web_check.py --url http://localhost:8000/invest.html http://localhost:800
 python risk_score.py
 streamlit run app.py         # review and confirm a site
 python notice.py             # terminal 3, or after closing the app
+```
+
+## Quick run
+
+```
+python run_all.py --demo    # demo pages; leave out --demo for complaint domains
+streamlit run app.py
 ```
 
 ## Safety
