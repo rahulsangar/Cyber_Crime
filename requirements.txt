@@ -5,3 +5,6 @@ playwright
 python-whois
 dnspython
 streamlit
+
+python-docx
+fpdf2
